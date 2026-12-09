@@ -18,7 +18,7 @@ import {
 	type MatchContext,
 } from "./mailbox-match.service";
 import { snippetOf } from "./message-text";
-import type { Participant } from "./participants";
+import { everyOneOfOurs, type Participant } from "./participants";
 
 export type IncomingMessage = {
 	rfcMessageId: string;
@@ -88,6 +88,9 @@ export class ThreadWriterService {
 		if (existing?.thread.activity) return false;
 
 		const repair = existing !== null;
+		const participants = [parsed.from, ...parsed.recipients];
+		if (everyOneOfOurs(participants, context)) return false;
+
 		const outbound = parsed.from.email === options.mailbox;
 
 		const link = await this.link(
