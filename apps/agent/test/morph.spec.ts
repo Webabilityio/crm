@@ -43,7 +43,7 @@ describe("morphStepHandler", () => {
 	});
 
 	it("is a handler even when the key is absent (the build-time env)", () => {
-		expect(typeof morphStepHandler(fallback, {})).toBe("function");
+		expect(morphStepHandler(fallback, {})).toBeInstanceOf(Function);
 	});
 
 	const ctxFor = (id: string, model: string | null) => ({
@@ -59,9 +59,10 @@ describe("morphStepHandler", () => {
 			undefined,
 			ctxFor("s1", "deepseek/deepseek-v4-flash"),
 		);
-		expect(typeof selection.model === "object" && selection.model.modelId).toBe(
-			MORPH_MODEL_ID,
-		);
+		expect(selection).toMatchObject({
+			model: { modelId: MORPH_MODEL_ID },
+			modelContextWindowTokens: MORPH_CONTEXT_WINDOW_TOKENS,
+		});
 	});
 
 	it("without a key, every step keeps the session's model and context window", async () => {
