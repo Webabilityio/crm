@@ -8,7 +8,7 @@ import {
 	purposeOf,
 } from "../../lib/session-purpose";
 
-async function runnerModel(_event: unknown, ctx: PurposeContext) {
+async function runnerModel(ctx: PurposeContext) {
 	if (purposeOf(ctx) !== "team-agent") {
 		return {
 			model: DEFAULT_AGENT_MODEL.id,
@@ -47,8 +47,8 @@ export default defineAgent({
 		"Execute one immutable deployed CRM agent version and persist its result and every side effect.",
 	model: defineDynamic({
 		events: {
-			"session.started": (event, ctx) => runnerModel(event, ctx),
-			"step.started": morphStepHandler(runnerModel),
+			"session.started": (_event, ctx) => runnerModel(ctx),
+			"step.started": morphStepHandler((_event, ctx) => runnerModel(ctx)),
 		},
 	}),
 	limits: {
