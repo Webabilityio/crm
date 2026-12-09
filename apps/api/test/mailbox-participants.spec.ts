@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
 	dominantDomain,
+	everyOneOfOurs,
 	externalParticipants,
 	isAutomatedAddress,
 	isDerivedName,
@@ -211,6 +212,50 @@ describe("externalParticipants", () => {
 				options,
 			),
 		).toEqual([]);
+	});
+});
+
+describe("everyOneOfOurs", () => {
+	const options = {
+		ourDomains: new Set(["trycomp.ai"]),
+		ourAddresses: new Set(["lewis@trycomp.ai"]),
+		suppressedDomains: new Set(["greenhouse.io"]),
+		suppressedEmails: new Set(["deleted@acme.com"]),
+	};
+
+	it("is true for a warm-up thread that only crosses our own domains", () => {
+		expect(
+			everyOneOfOurs(
+				[
+					person("sid@trycomp.ai"),
+					person("sid@greenhouse.io"),
+					person("deleted@acme.com"),
+				],
+				options,
+			),
+		).toBe(true);
+	});
+
+	it("is false while one outsider is on the thread", () => {
+		expect(
+			everyOneOfOurs(
+				[person("sid@trycomp.ai"), person("jane@acme.com")],
+				options,
+			),
+		).toBe(false);
+	});
+
+	it("is false for a free-host address, which is still a person", () => {
+		expect(
+			everyOneOfOurs(
+				[person("sid@trycomp.ai"), person("sidharth@gmail.com")],
+				options,
+			),
+		).toBe(false);
+	});
+
+	it("is false for an empty participant list", () => {
+		expect(everyOneOfOurs([], options)).toBe(false);
 	});
 });
 

@@ -218,3 +218,48 @@ describe("storing a synced email", () => {
 		expect(repaired?.activity).not.toBeNull();
 	});
 });
+
+describe("a thread that never leaves the company", () => {
+	const ownDomain = `own-${suffix}.test`;
+	const ownRoot = `<own-${suffix}@mail.test>`;
+
+	beforeAll(async () => {
+		await db.suppressedDomain.create({
+			data: { domain: ownDomain, reason: "our own brand" },
+		});
+	});
+
+	afterAll(async () => {
+		await db.emailThread.deleteMany({ where: { rootMessageId: ownRoot } });
+		await db.suppressedDomain.deleteMany({ where: { domain: ownDomain } });
+	});
+
+	it("writes nothing for warm-up mail between two of our own addresses", async () => {
+		const stored = await threads.store(
+			row,
+			{ mailbox, origin: "gmail" },
+			{
+				...message(
+					`<own-one-${suffix}@mail.test>`,
+					new Date("2026-01-03T10:00:00Z"),
+					ownRoot,
+				),
+				subject: "Agenda for Monday",
+				from: { email: `sid@${ownDomain}`, name: "Sid" },
+				recipients: [
+					{
+						email: `colleague@${ownDomain}`,
+						name: "Colleague",
+						kind: "to" as const,
+					},
+				],
+			},
+			await threads.context(),
+		);
+
+		expect(stored).toBe(false);
+		expect(
+			await db.emailThread.count({ where: { rootMessageId: ownRoot } }),
+		).toBe(0);
+	});
+});

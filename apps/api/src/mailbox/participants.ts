@@ -160,6 +160,25 @@ export function externalParticipants(
 	});
 }
 
+export function everyOneOfOurs(
+	participants: readonly Participant[],
+	options: ExternalFilterOptions,
+): boolean {
+	if (participants.length === 0) return false;
+
+	return participants.every((participant) => {
+		if (options.ourAddresses.has(participant.email)) return true;
+		if (options.suppressedEmails.has(participant.email)) return true;
+
+		const domain = workDomain(participant.email);
+		if (!domain) return false;
+
+		return (
+			options.ourDomains.has(domain) || options.suppressedDomains.has(domain)
+		);
+	});
+}
+
 export function dominantDomain(
 	participants: readonly Participant[],
 	preferKnown: ReadonlySet<string> = new Set(),
